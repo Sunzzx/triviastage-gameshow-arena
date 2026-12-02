@@ -1,0 +1,10 @@
+{
+  "name": "triviastage-gameshow-arena",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Live AI-free topic-to-gameshow quiz arena powered by real-time knowledge extraction, lifelines, streak multipliers, and Web Audio stage FX.",
+  "scripts": {
+    "test": "node --test tests/quiz.test.mjs"
+  }
+}

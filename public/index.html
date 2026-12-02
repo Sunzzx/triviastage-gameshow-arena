@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TriviaStage — Live Topic Game-Show Arena</title>
+  <meta name="description" content="Turn any topic into a live, timed game-show quiz with lifelines, streak multipliers, Web Audio stage FX, and shareable scorecards." />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="stage-bg"></div>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge-live">ON AIR</span>
+      <h1>TriviaStage</h1>
+    </div>
+    <div class="top-actions">
+      <span id="quota-pill" class="pill">3 / 3 Free Shows Today</span>
+      <button id="sound-toggle" class="btn btn-ghost" type="button" aria-label="Toggle sound effects">Sound: ON</button>
+      <button id="open-pro-btn" class="btn btn-gold" type="button">Unlock Pro</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Setup Screen -->
+    <section id="setup-screen" class="card stage-card">
+      <p class="eyebrow">ANY TOPIC. LIVE KNOWLEDGE ENGINE. ZERO STATIC DECKS.</p>
+      <h2>Step onto the stage with any subject.</h2>
+      <p class="subcopy">Type a topic below and TriviaStage builds a timed multi-tier game show from live verified knowledge, complete with lifelines, streak multipliers, and source citations.</p>
+
+      <form id="topic-form" class="topic-form">
+        <input id="topic-input" type="text" placeholder="e.g., Quantum Computing, Rust Ownership, Film Noir, Cybersecurity..." required autocomplete="off" />
+        <select id="count-select" aria-label="Question count">
+          <option value="5">5 Rounds</option>
+          <option value="8" selected>8 Rounds</option>
+          <option value="10">10 Rounds</option>
+        </select>
+        <button id="start-btn" class="btn btn-primary" type="submit">Start Show</button>
+      </form>
+
+      <div class="presets">
+        <span class="preset-label">Hot Topics:</span>
+        <button class="chip" data-topic="Quantum Computing" type="button">Quantum Computing</button>
+        <button class="chip" data-topic="Distributed Systems" type="button">Distributed Systems</button>
+        <button class="chip" data-topic="Cybersecurity" type="button">Cybersecurity</button>
+        <button class="chip" data-topic="Ancient Rome" type="button">Ancient Rome</button>
+        <button class="chip" data-topic="Astrophysics" type="button">Astrophysics</button>
+      </div>
+
+      <p id="setup-error" class="error-msg hidden"></p>
+    </section>
+
+    <!-- Live Show Screen -->
+    <section id="game-screen" class="card stage-card hidden">
+      <div class="hud">
+        <div class="hud-stat"><span class="label">TOPIC</span><strong id="hud-topic">—</strong></div>
+        <div class="hud-stat"><span class="label">ROUND</span><strong id="hud-round">1 / 8</strong></div>
+        <div class="hud-stat"><span class="label">TIER</span><strong id="hud-tier" class="tier-pill">Warmup</strong></div>
+        <div class="hud-stat"><span class="label">STREAK</span><strong id="hud-streak">0 (1x)</strong></div>
+        <div class="hud-stat"><span class="label">SCORE</span><strong id="hud-score">0</strong></div>
+      </div>
+
+      <div class="timer-track"><div id="timer-bar" class="timer-bar"></div></div>
+      <div class="timer-meta">
+        <span id="timer-text">20s remaining</span>
+        <span class="keys-hint">Keys: 1-4 Answer · H Hint · S Skip</span>
+      </div>
+
+      <h2 id="question-text" class="question-text">Loading question...</h2>
+
+      <div id="hint-banner" class="hint-banner hidden"></div>
+
+      <div id="options-grid" class="options-grid"></div>
+
+      <div id="feedback-box" class="feedback-box hidden">
+        <p id="feedback-title" class="feedback-title"></p>
+        <p id="feedback-expl" class="feedback-expl"></p>
+        <div class="feedback-actions">
+          <a id="feedback-source" href="#" target="_blank" rel="noopener noreferrer" class="source-link">Verify Source</a>
+          <button id="next-btn" class="btn btn-primary" type="button">Next Round →</button>
+        </div>
+      </div>
+
+      <div class="lifelines">
+        <button id="ll-5050" class="btn btn-ghost" type="button">50:50 (2)</button>
+        <button id="ll-hint" class="btn btn-ghost" type="button">Host Hint (2)</button>
+        <button id="ll-skip" class="btn btn-ghost" type="button">Skip (1)</button>
+      </div>
+    </section>
+
+    <!-- Finale Screen -->
+    <section id="result-screen" class="card stage-card hidden">
+      <p class="eyebrow">FINAL SHOW SCORECARD</p>
+      <h2 id="result-headline">Show Complete!</h2>
+      <div class="score-summary">
+        <div class="big-stat"><span class="label">FINAL SCORE</span><strong id="final-score">0</strong></div>
+        <div class="big-stat"><span class="label">ACCURACY</span><strong id="final-accuracy">0%</strong></div>
+        <div class="big-stat"><span class="label">BEST STREAK</span><strong id="final-streak">0</strong></div>
+      </div>
+      <div class="result-actions">
+        <button id="play-again-btn" class="btn btn-primary" type="button">New Topic Show</button>
+        <button id="share-btn" class="btn btn-ghost" type="button">Copy Challenge Link</button>
+        <button id="export-btn" class="btn btn-ghost" type="button">Export Scorecard JSON</button>
+      </div>
+      <p id="share-status" class="muted-note"></p>
+      <div id="review-list" class="review-list"></div>
+    </section>
+  </main>
+
+  <!-- Pro Paywall & Waitlist Modal -->
+  <div id="pro-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pro-title">
+    <div class="modal-card">
+      <button id="close-modal-btn" class="modal-close" type="button" aria-label="Close">×</button>
+      <p class="eyebrow">TRIVIASTAGE PRO SHOWRUNNER</p>
+      <h3 id="pro-title">Unlimited Shows, Party Rooms & Custom Decks</h3>
+      <p class="subcopy">You have 3 free custom shows per day. Upgrade to Pro for unlimited shows, 20-round boss marathons, and multiplayer host links.</p>
+      <div class="pro-cta-row">
+        <a class="btn btn-gold" href="https://buy.stripe.com/test_eVaeVxg7C7X6gJG144" target="_blank" rel="noopener noreferrer">Upgrade Pro — $9/mo</a>
+      </div>
+      <form id="waitlist-form" class="waitlist-form">
+        <input id="waitlist-email" type="email" placeholder="Get multiplayer beta invite (email)" required />
+        <button class="btn btn-primary" type="submit">Join Waitlist</button>
+      </form>
+      <p id="waitlist-msg" class="muted-note"></p>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
